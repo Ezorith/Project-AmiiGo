@@ -295,6 +295,8 @@ class HomeActivity : Activity() {
             wallpaper.ring(o, 3)
         }
         home.snapTo(LAUNCHER, false)
+        NowPlayingWall.init(this)
+        NowPlayingWall.addListener { wallpaper.pictureChanged(); events.wallpaperLayer.pictureChanged() }
         events.onScroll = { pos -> wallpaper.todayScroll = pos * Apps.todayScale }
         EventStore.addListener { statusBar.notifier = EventStore.unseen }
 

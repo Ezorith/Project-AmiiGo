@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Now Playing wallpaper** (Customize Today → Wallpaper): while music plays, the wallpaper is the artist's photo, cross-fading back to your own picture when it stops. Players only share album art with other apps, so the photo is looked up by artist name on Deezer (no account) and kept on the phone; the album art is used until it arrives, or when Deezer has no photo.
+
 ## 1.0.3-beta — 1 November 2026
 
 ### Added

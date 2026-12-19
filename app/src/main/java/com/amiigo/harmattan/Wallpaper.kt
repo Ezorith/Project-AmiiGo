@@ -142,7 +142,31 @@ class WallpaperView(ctx: Context) : View(ctx) {
         set(v) { if (abs(v - field) > 0.004f || v == 0f || v == 1f) { field = v; applyBlur() } }
     /** Off: hidden even with a picture set (the other layer is showing it). */
     var active = true
-        set(v) { field = v; visibility = if (bmp != null && v) VISIBLE else GONE }
+        set(v) { field = v; visibility = if (shown() != null && v) VISIBLE else GONE }
+
+    /** The picture drawn: the Now Playing one while music plays, else the chosen one. */
+    private fun shown(): Bitmap? = NowPlayingWall.picture ?: bmp
+    private var lastShown: Bitmap? = null
+    private var previous: Bitmap? = null
+    private var fade = 1f
+    private var fadeAnim: android.animation.ValueAnimator? = null
+
+    /** Called when the Now Playing picture changes: cross-fade to it (or back). */
+    fun pictureChanged() {
+        val now = shown()
+        if (now === lastShown) return
+        previous = lastShown; lastShown = now
+        visibility = if (now != null && active) VISIBLE else GONE
+        fadeAnim?.cancel()
+        if (previous == null || now == null) { fade = 1f; invalidate(); return }
+        fade = 0f
+        fadeAnim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 600; interpolator = Ease.outSine
+            addUpdateListener { fade = it.animatedValue as Float; invalidate() }
+            addListener(object : android.animation.AnimatorListenerAdapter() { override fun onAnimationEnd(a: android.animation.Animator) { previous = null } })
+            start()
+        }
+    }
 
     /** Where Today's date row ends (the black gradient's length), device px. */
     var topH = 0f
@@ -180,7 +204,8 @@ class WallpaperView(ctx: Context) : View(ctx) {
     fun refresh() {
         val s = if (Wallpaper.exists(context)) Wallpaper.stamp(context) else 0L
         if (s != stamp) { stamp = s; bmp = if (s == 0L) null else Wallpaper.load(context) }
-        visibility = if (bmp != null && active) VISIBLE else GONE
+        lastShown = shown()
+        visibility = if (lastShown != null && active) VISIBLE else GONE
         parallax = Wallpaper.parallax(context)
         topShade = Wallpaper.topShade(context)
         applyBlur(); invalidate()
@@ -194,11 +219,18 @@ class WallpaperView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        val b = bmp ?: return
+        val b = shown() ?: return
         val h = if (screenH > 0f) screenH.toInt() else height
         c.save(); c.translate(0f, -screenTop)
         // With parallax the picture scrolls with the views, repeating (mirrored) without end.
-        Wallpaper.drawTiled(c, b, width, h, if (parallax) phase * width else 0f, p)
+        val shift = if (parallax) phase * width else 0f
+        val old = previous
+        if (old != null && fade < 1f) {
+            p.alpha = 255; Wallpaper.drawTiled(c, old, width, h, shift, p)
+            p.alpha = (fade * 255).toInt()
+        }
+        Wallpaper.drawTiled(c, b, width, h, shift, p)
+        p.alpha = 255
         // Today: the dark top for the date and weather fades in as Today arrives (it doesn't slide).
         val t = 1f - blurAmount
         val scrolled = 1f - (todayScroll / topH.coerceAtLeast(1f)).coerceIn(0f, 1f)

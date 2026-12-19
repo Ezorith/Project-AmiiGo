@@ -715,7 +715,9 @@ class SettingsActivity : Activity() {
         group("Wallpaper")
         val hasWall = Wallpaper.exists(this)
         item(if (hasWall) "Change wallpaper" else "Wallpaper", null) { pickWallpaper() }
-        if (hasWall) {
+        switchItem("Now Playing", null, NowPlayingWall.enabled(this)) { NowPlayingWall.init(this); NowPlayingWall.setEnabled(this, it) }
+        note("While music plays, the wallpaper is the artist's photo (looked up on Deezer), or the album art when there isn't one. Needs notification access.")
+        if (hasWall || NowPlayingWall.enabled(this)) {
             val steps = listOf(0f, 0.2f, 0.4f, 0.6f, 0.8f)
             label("Darkness")
             list.addView(StepSlider(this, steps.size, closeTo(steps, Wallpaper.dim(this)).let { if (it < 0) 2 else it }, StepSlider.Glyph.ICON,
@@ -728,7 +730,7 @@ class SettingsActivity : Activity() {
             note("How blurred the wallpaper is behind Applications and Recents. Behind Today it's always sharp.")
             switchItem("Parallax", null, Wallpaper.parallax(this)) { Wallpaper.setParallax(this, it) }
             switchItem("Dark top", null, Wallpaper.topShade(this)) { Wallpaper.setTopShade(this, it); todayPreview?.invalidate() }
-            switchItem("Phone wallpaper too", null, Wallpaper.shareWithSystem(this)) { on ->
+            if (hasWall) switchItem("Phone wallpaper too", null, Wallpaper.shareWithSystem(this)) { on ->
                 Wallpaper.setShareWithSystem(this, on)
                 // Turning it on applies the current picture straight away.
                 if (on) Thread {
@@ -736,8 +738,10 @@ class SettingsActivity : Activity() {
                     runOnUiThread { Toast.makeText(this, if (ok) "Set as the phone's wallpaper" else "Android didn't accept the wallpaper", Toast.LENGTH_SHORT).show() }
                 }.start()
             }
-            note("Also sets the picture as Android's home wallpaper, so Recents shows the same one. The lock screen keeps its own.")
-            item("Remove wallpaper", null, drill = false) { Wallpaper.remove(this); build() }
+            if (hasWall) {
+                note("Also sets the picture as Android's home wallpaper, so Recents shows the same one. The lock screen keeps its own.")
+                item("Remove wallpaper", null, drill = false) { Wallpaper.remove(this); build() }
+            }
         }
     }
 
