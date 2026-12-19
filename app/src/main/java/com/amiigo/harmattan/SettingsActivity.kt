@@ -562,6 +562,7 @@ class SettingsActivity : Activity() {
         aboutButton("Create backup") { startBackup() }
         aboutButton("Restore backup") { startRestore() }
         aboutButton("Check for updates") { checkForUpdate() }
+        aboutButton("Take the tour") { HomeActivity.pendingTour = true; startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)); finish() }
         // Release notes: the changelog that shipped with this version.
         list.addView(text("Version $version release notes:", 26f, Color.WHITE).apply { setPadding(0, N9.ipx(28), 0, N9.ipx(8)) })
         val notes = runCatching { assets.open("CHANGELOG.md").bufferedReader().readText() }.getOrDefault("")

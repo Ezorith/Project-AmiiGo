@@ -25,6 +25,9 @@ class HomeActivity : Activity() {
         const val SWITCHER = 1
         const val EVENTS = 2
 
+        /** About → Take the tour: show the tour when home is shown again. */
+        var pendingTour = false
+
         /** Go back into Home settings on this panel when home is shown again (after the sheet, or a rebuild). */
         var reopenCustomize: Int? = null
     }
@@ -135,7 +138,17 @@ class HomeActivity : Activity() {
         }
     }
 
+    // ---- the first-run tour ----
+
+    private lateinit var tour: TourOverlay
+    private var navInset = 0
+    fun currentPage() = home.current
+    fun goToPage(p: Int) { if (home.current != p) home.snapTo(p, true) }
+    fun topInset() = home.top
+    fun bottomInset() = navInset
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (::tour.isInitialized && tour.showing) return super.dispatchTouchEvent(ev)
         trackDoubleTap(ev)
         if (::search.isInitialized && !search.isOpen && !customizing && home.current != SWITCHER) {
             lastEvent = ev
@@ -279,6 +292,8 @@ class HomeActivity : Activity() {
         // Search sits over the views, under the status bar.
         search = SearchOverlay(this)
         root.addView(search, root.indexOfChild(statusBar), FrameLayout.LayoutParams(-1, -1))
+        tour = TourOverlay(this)
+        root.addView(tour, root.indexOfChild(statusBar), FrameLayout.LayoutParams(-1, -1))
         if (Apps.systemStatusBar) statusBar.visibility = View.GONE
         setContentView(root)
         useFastestRefreshRate()
@@ -366,11 +381,13 @@ class HomeActivity : Activity() {
             launcher.bottomInset = (bottom / Apps.appsScale).toInt()
             switcher.bottomInset = bottom
             events.bottomInset = (bottom / Apps.todayScale).toInt()
+            navInset = bottom
             insets
         }
     }
 
     private fun onPage(page: Int) {
+        if (::tour.isInitialized) tour.onPage(page)
         if (customizing) customize.title = panelNames[page]
         if (page != LAUNCHER) launcher.exitEditMode()
         if (page != SWITCHER) switcher.exitEditMode()
@@ -427,6 +444,11 @@ class HomeActivity : Activity() {
         }
         resumed = true
         inOwnSheet = false
+        // Once, on the first start (and again from About → Take the tour).
+        if (!customizing && Demo.items == null && (pendingTour || !TourOverlay.done(this)) && !tour.showing) {
+            pendingTour = false
+            root.post { tour.start() }
+        } else tour.onResume()
         wallpaper.topH = statusBar.barHeight + N9.px(110f) * Apps.todayScale
         wallpaper.refresh()
         wallpaper.blurAmount = WallpaperView.distance(home.offset, EVENTS, 3)
@@ -493,6 +515,7 @@ class HomeActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         when {
+            tour.showing -> {} // the tour has its own Skip
             search.isOpen -> search.close()
             customizing -> exitCustomize()
             launcher.folderOpen -> launcher.closeFolder()

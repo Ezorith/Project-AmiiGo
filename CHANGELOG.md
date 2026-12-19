@@ -4,6 +4,7 @@
 
 ### Added
 - **Now Playing wallpaper** (Customize Today → Wallpaper): while music plays, the wallpaper is the artist's photo, cross-fading back to your own picture when it stops. Players only share album art with other apps, so the photo is looked up by artist name on Deezer (no account) and kept on the phone; the album art is used until it arrives, or when Deezer has no photo.
+- **First-run tour**: on the first start, a short tour in the style of the N9's own swipe tutorial (its button, dimming and wording): a welcome, where Harmattan Home comes from, a look at the three home screens (flick through them), the main gestures, and the permissions it needs with an Allow button for each one still missing. Take it again from Settings → About → Take the tour.
 
 ## 1.0.3-beta — 1 November 2026
 

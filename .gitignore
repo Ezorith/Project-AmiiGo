@@ -16,3 +16,6 @@ captures/
 # Local-only: reference photo and mockup captures (the README uses images uploaded to GitHub)
 Nokia-N9-screens.jpg
 docs/mockups/
+
+# Local-only: rebuilds the Obsidian project note from private transcripts
+tools/obsidian_log.py
