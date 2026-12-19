@@ -1,16 +1,12 @@
 # Changelog
 
-## Unreleased
-
-### Added
-- **Now Playing wallpaper** (Customize Today → Wallpaper): while music plays, the wallpaper is the artist's photo, cross-fading back to your own picture when it stops. Players only share album art with other apps, so the photo is looked up by artist name on Deezer (no account) and kept on the phone; the album art is used until it arrives, or when Deezer has no photo.
-- **First-run tour**: on the first start, a short tour in the style of the N9's own swipe tutorial (its button, dimming and wording): a welcome, where Harmattan Home comes from, a look at the three home screens (flick through them), the main gestures, and the permissions it needs with an Allow button for each one still missing. Take it again from Settings → About → Take the tour.
-
-## 1.0.3-beta — 1 November 2026
+## 1.0.3-beta — 19 December 2026
 
 ### Added
 - **Notification badges** (Customize Applications): a dot or a count on the icons of apps with notifications, and the total on folders. Off by default, as on the N9, which kept notifications in its Events view.
 - **Double tap to sleep** (Home settings → Appearance): double tap an empty part of home or the status bar to turn the screen off, as the power key does (fingerprint and face unlock still work). Uses Shizuku when it's allowed, otherwise Harmattan Home's accessibility service, which only turns the screen off.
+- **Now Playing wallpaper** (Customize Today → Wallpaper): while music plays, the wallpaper is the artist's photo, cross-fading back to your own picture when it stops. Players only share album art with other apps, so the photo is looked up by artist name on Deezer (no account) and kept on the phone; the album art is used until it arrives, or when Deezer has no photo.
+- **First-run tour**: on the first start, a short tour in the style of the N9's own swipe tutorial (its button, dimming and wording): a welcome, where Harmattan Home comes from, a look at the three home screens (flick through them), the main gestures, and the permissions it needs with an Allow button for each one still missing. Take it again from Settings → About → Take the tour.
 
 ### Changed
 - **App badges on notifications and feed posts** show the app's icon in the N9 shape, hanging off the picture's bottom-right corner, as in Android's notification pop-ups.
